@@ -1,27 +1,45 @@
-name: Release PopClip Extension
+name: PopClip Extension
 
 on:
   push:
-    tags:
-      - '*'
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  check:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Package Extension
-        run: |
-          cd ${{ github.workspace }}
-          zip -r youdao.popclipextz youdao.popclipext/
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          files: youdao.popclipextz
+          persist-credentials: false
+      - &package
+        name: Validate and package extension
+        run: |
+          config=youdao.popclipext/Config.json
+          jq -e '
+            .identifier == "tech.paco.popclip.extension.youdao" and
+            .actions[0].serviceName == "有道翻译 • 查询选中内容"
+          ' "$config"
+          zip -X youdao.popclipextz "$config"
+          unzip -t youdao.popclipextz
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - *checkout
+      - *package
+      - name: Publish GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" youdao.popclipextz \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-from-tag

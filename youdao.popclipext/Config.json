@@ -7,7 +7,7 @@
   "actions": [
     {
       "title": "Search In Youdao",
-      "applescriptFile": "youdao.applescript"
+      "serviceName": "有道翻译 • 查询选中内容"
     }
   ]
 }
