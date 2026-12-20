@@ -1,6 +1,6 @@
 {
   "name": "Youdao",
-  "icon": "square filled yd",
+  "icon": "youdao.png",
   "identifier": "tech.paco.popclip.extension.youdao",
   "description": "Search the selected text in Youdao.",
   "popclipVersion": 3785,

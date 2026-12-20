@@ -26,7 +26,9 @@ jobs:
             .identifier == "tech.paco.popclip.extension.youdao" and
             .actions[0].serviceName == "有道翻译 • 查询选中内容"
           ' "$config"
-          zip -X youdao.popclipextz "$config"
+          icon="youdao.popclipext/$(jq -er '.icon' "$config")"
+          test -s "$icon"
+          zip -X -MM youdao.popclipextz "$config" "$icon"
           unzip -t youdao.popclipextz
 
   release:
